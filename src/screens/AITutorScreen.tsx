@@ -1,18 +1,18 @@
+import { useRef, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
+    FlatList,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
-import { useState, useRef } from "react";
 
+import { askGemini } from "../services/gemini";
 import Screen from "../ui/Screen";
 import { COLORS } from "../ui/colors";
-import { askGemini } from "../services/gemini";
 
 type Message = {
   id: string;
@@ -50,13 +50,14 @@ export default function AITutorScreen() {
       };
 
       setMessages((prev) => [...prev, aiMessage]);
-    } catch {
+    } catch (err: any) {
+      console.error("AITutor error calling Gemini:", err);
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now().toString() + "_err",
           role: "assistant",
-          text: "Something went wrong. Please try again.",
+          text: `Error: ${err.message || "Something went wrong"}`,
         },
       ]);
     } finally {
@@ -88,11 +89,8 @@ export default function AITutorScreen() {
   }
 
   return (
-    <Screen>
+    <Screen scroll={false}>
       <Text style={styles.title}>AI Tutor</Text>
-      <Text style={styles.subtitle}>
-        Ask anything from your syllabus
-      </Text>
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}

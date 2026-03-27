@@ -21,6 +21,10 @@ import ChatbotScreen from "../screens/ChatbotScreen";
 import NotesScreen from "../screens/NotesScreen";
 import LearningGameScreen from "../screens/LearningGameScreen";
 import AITutorScreen from "../screens/AITutorScreen";
+import BrainTeasersScreen from "../screens/BrainTeasersScreen";
+import TicTacToeScreen from "../screens/games/TicTacToeScreen";
+import SudokuScreen from "../screens/games/SudokuScreen";
+import ZipScreen from "../screens/games/ZipScreen";
 
 /* ================= PARAM TYPES ================= */
 
@@ -61,6 +65,12 @@ Notes: {
     studentId: string;
     subjectCode: string;
   };
+
+  /* Brain Teasers */
+  BrainTeasers: undefined;
+  TicTacToe: undefined;
+  Sudoku: undefined;
+  Zip: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -121,7 +131,7 @@ export default function AppNavigator() {
       <Stack.Screen
         name="Companion"
         component={CompanionScreen}
-        options={{ title: "AI Insights" }}
+        options={{ title: "Insights" }}
       />
 
       <Stack.Screen
@@ -158,6 +168,30 @@ export default function AppNavigator() {
         name="Chatbot"
         component={ChatbotScreen}
         options={{ title: "AI Query Assistant" }}
+      />
+
+      <Stack.Screen
+        name="BrainTeasers"
+        component={BrainTeasersScreen}
+        options={{ title: "Brain Teasers" }}
+      />
+      
+      <Stack.Screen
+        name="TicTacToe"
+        component={TicTacToeScreen}
+        options={{ title: "Tic-Tac-Toe" }}
+      />
+
+      <Stack.Screen
+        name="Sudoku"
+        component={SudokuScreen}
+        options={{ title: "Sudoku", headerShown: false }}
+      />
+      
+      <Stack.Screen
+        name="Zip"
+        component={ZipScreen}
+        options={{ title: "Zip", headerShown: false }}
       />
 
       {/* ================= RISK & INSIGHTS ================= */}

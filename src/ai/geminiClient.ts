@@ -1,36 +1,22 @@
-const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
-
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export async function askGemini(prompt: string): Promise<string> {
-  if (!API_KEY) {
-    throw new Error("Gemini API key missing");
+  const key = process.env.EXPO_PUBLIC_GEMINI_API_KEY?.replace(/^\"|\"$/g, "")?.trim();
+
+  if (!key) {
+    throw new Error("Gemini API key missing. Ensure EXPO_PUBLIC_GEMINI_API_KEY is set in your .env");
   }
 
-  const res = await fetch(`${GEMINI_URL}?key=${API_KEY}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [{ text: prompt }],
-        },
-      ],
-    }),
-  });
+  try {
+    const genAI = new GoogleGenerativeAI(key);
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-  const json = await res.json();
+    const result = await model.generateContent(prompt);
+    const text = result.response.text();
 
-  if (!res.ok) {
-    console.error(json);
+    return text.trim() || "No response generated.";
+  } catch (error: any) {
+    console.error("Gemini API Error:", error);
     throw new Error("Gemini API error");
   }
-
-  return (
-    json.candidates?.[0]?.content?.parts?.[0]?.text ??
-    "No response generated."
-  );
 }

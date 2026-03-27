@@ -78,7 +78,7 @@ export default function CompanionScreen({ route }: any) {
   return (
     <Screen>
       {/* ---------- HEADER ---------- */}
-      <Text style={styles.title}>AI Insights</Text>
+      <Text style={styles.title}>Insights</Text>
       <Text style={styles.subtitle}>
         System-generated academic analysis
       </Text>

@@ -1,16 +1,16 @@
+import { Ionicons } from "@expo/vector-icons";
 import {
-  View,
-  Text,
   StyleSheet,
+  Text,
   TouchableOpacity,
+  View,
 } from "react-native";
-import Screen from "../ui/Screen";
-import AppHeader from "../ui/AppHeader";
-import { COLORS } from "../ui/colors";
 import { getStudentById } from "../data/mockAcademicData";
 import { calculateInternalMarks } from "../logic/internalCalculation";
 import { calculateAcademicRisk } from "../logic/riskEngine";
-import { Ionicons } from "@expo/vector-icons";
+import AppHeader from "../ui/AppHeader";
+import { COLORS } from "../ui/colors";
+import Screen from "../ui/Screen";
 
 export default function DashboardScreen({ route, navigation }: any) {
   const student = getStudentById(route.params.studentId);
@@ -32,8 +32,8 @@ export default function DashboardScreen({ route, navigation }: any) {
     minAttendance >= 85
       ? { hint: "Safe", color: COLORS.success }
       : minAttendance >= 75
-      ? { hint: "Borderline", color: COLORS.warning }
-      : { hint: "At Risk", color: COLORS.danger };
+        ? { hint: "Borderline", color: COLORS.warning }
+        : { hint: "At Risk", color: COLORS.danger };
 
   /* ================= INTERNALS ================= */
 
@@ -47,15 +47,15 @@ export default function DashboardScreen({ route, navigation }: any) {
 
   const avgInternal = Math.round(
     internalTotals.reduce((a, b) => a + b, 0) /
-      internalTotals.length
+    internalTotals.length
   );
 
   const internalStatus =
     avgInternal >= 40
       ? { hint: "Strong", color: COLORS.success }
       : avgInternal >= 30
-      ? { hint: "Average", color: COLORS.warning }
-      : { hint: "Weak", color: COLORS.danger };
+        ? { hint: "Average", color: COLORS.warning }
+        : { hint: "Weak", color: COLORS.danger };
 
   /* ================= RISK ================= */
 
@@ -151,8 +151,8 @@ export default function DashboardScreen({ route, navigation }: any) {
               risk.level === "High"
                 ? COLORS.danger
                 : risk.level === "Moderate"
-                ? COLORS.warning
-                : COLORS.success
+                  ? COLORS.warning
+                  : COLORS.success
             }
             onPress={() =>
               navigation.navigate("RiskDetails", {
@@ -204,27 +204,39 @@ export default function DashboardScreen({ route, navigation }: any) {
             Syllabus-wise revision notes
           </Text>
         </TouchableOpacity>
-          {/* 🎮 Learning Game */}
-<TouchableOpacity
-  style={styles.navCard}
-  onPress={() =>
-    navigation.navigate("LearningGame", {
-      studentId: student.id,
-    })
-  }
->
-  <Text style={styles.navText}>
-    Learning Game
-  </Text>
-  <Text style={styles.navSub}>
-    Rapid recall quizzes for concept revision
-  </Text>
-</TouchableOpacity>
+        {/* 🎮 Learning Game */}
+        <TouchableOpacity
+          style={styles.navCard}
+          onPress={() =>
+            navigation.navigate("LearningGame", {
+              studentId: student.id,
+            })
+          }
+        >
+          <Text style={styles.navText}>
+            Learning Game
+          </Text>
+          <Text style={styles.navSub}>
+            Rapid recall quizzes for concept revision
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navCard}
+          onPress={() => navigation.navigate("BrainTeasers")}
+        >
+          <Text style={styles.navText}>
+            Brain Teasers
+          </Text>
+          <Text style={styles.navSub}>
+            Logic puzzles like Tic-Tac-Toe and Sudoku
+          </Text>
+        </TouchableOpacity>
 
         {[
           ["Tasks", "Tasks"],
           ["Exams Schedule", "Exams"],
-          ["AI Insights", "Companion"],
+          ["Insights", "Companion"],
         ].map(([label, screen]) => (
           <TouchableOpacity
             key={screen}
@@ -241,19 +253,19 @@ export default function DashboardScreen({ route, navigation }: any) {
           </TouchableOpacity>
         ))}
         <TouchableOpacity
-  style={styles.fab}
-  onPress={() =>
-    navigation.navigate("AITutor", {
-      studentId: student.id,
-    })
-  }
->
-  <Ionicons name="chatbubble-ellipses" size={22} color="#fff" />
-</TouchableOpacity>
+          style={styles.fab}
+          onPress={() =>
+            navigation.navigate("AITutor", {
+              studentId: student.id,
+            })
+          }
+        >
+          <Ionicons name="chatbubble-ellipses" size={22} color="#fff" />
+        </TouchableOpacity>
 
       </Screen>
     </>
-    
+
   );
 }
 
@@ -435,26 +447,26 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   fab: {
-  position: "absolute",
-  bottom: 24,
-  right: 20,
-  width: 56,
-  height: 56,
-  borderRadius: 28,
-  backgroundColor: COLORS.primary,
-  justifyContent: "center",
-  alignItems: "center",
-  elevation: 6, // Android
-  shadowColor: "#000", // iOS
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.3,
-  shadowRadius: 4,
-},
+    position: "absolute",
+    bottom: 24,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.primary,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 6, // Android
+    shadowColor: "#000", // iOS
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+  },
 
-fabText: {
-  color: "#fff",
-  fontWeight: "700",
-  fontSize: 16,
-},
+  fabText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 16,
+  },
 
 });

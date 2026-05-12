@@ -11,9 +11,15 @@ import { calculateAcademicRisk } from "../logic/riskEngine";
 import AppHeader from "../ui/AppHeader";
 import { COLORS } from "../ui/colors";
 import Screen from "../ui/Screen";
+import { useEffect } from "react";
+import { scheduleLowAttendanceAlerts } from "../services/notificationService";
 
 export default function DashboardScreen({ route, navigation }: any) {
   const student = getStudentById(route.params.studentId);
+
+  useEffect(() => {
+    scheduleLowAttendanceAlerts(student.id);
+  }, []);
 
   /* ================= ATTENDANCE ================= */
 
@@ -223,7 +229,7 @@ export default function DashboardScreen({ route, navigation }: any) {
 
         <TouchableOpacity
           style={styles.navCard}
-          onPress={() => navigation.navigate("BrainTeasers")}
+          onPress={() => navigation.navigate("BrainTeasers", { studentId: student.id })}
         >
           <Text style={styles.navText}>
             Brain Teasers
@@ -234,6 +240,7 @@ export default function DashboardScreen({ route, navigation }: any) {
         </TouchableOpacity>
 
         {[
+          ["Timetable & Alerts", "StudentTimetable"],
           ["Tasks", "Tasks"],
           ["Exams Schedule", "Exams"],
           ["Insights", "Companion"],

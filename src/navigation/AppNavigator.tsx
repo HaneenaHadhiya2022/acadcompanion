@@ -26,6 +26,16 @@ import TicTacToeScreen from "../screens/games/TicTacToeScreen";
 import SudokuScreen from "../screens/games/SudokuScreen";
 import ZipScreen from "../screens/games/ZipScreen";
 
+import StudentTimetableScreen from "../screens/student/StudentTimetableScreen";
+
+/* ================= TEACHER SCREENS ================= */
+import TeacherLoginScreen from "../screens/teacher/TeacherLoginScreen";
+import TeacherDashboardScreen from "../screens/teacher/TeacherDashboardScreen";
+import TeacherAttendanceScreen from "../screens/teacher/TeacherAttendanceScreen";
+import TeacherAssignmentsScreen from "../screens/teacher/TeacherAssignmentsScreen";
+import TeacherReviewScreen from "../screens/teacher/TeacherReviewScreen";
+import TeacherTimetableScreen from "../screens/teacher/TeacherTimetableScreen";
+
 /* ================= PARAM TYPES ================= */
 
 export type RootStackParamList = {
@@ -67,10 +77,19 @@ Notes: {
   };
 
   /* Brain Teasers */
-  BrainTeasers: undefined;
-  TicTacToe: undefined;
-  Sudoku: undefined;
-  Zip: undefined;
+  BrainTeasers: { studentId: string };
+  TicTacToe: { studentId: string };
+  Sudoku: { studentId: string };
+  Zip: { studentId: string };
+  StudentTimetable: { studentId: string };
+
+  /* ================= TEACHER FLOW ================= */
+  TeacherLogin: undefined;
+  TeacherDashboard: { teacherId: string };
+  TeacherAttendance: { teacherId: string };
+  TeacherAssignments: { teacherId: string };
+  TeacherReview: { teacherId: string };
+  TeacherTimetable: { teacherId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -95,6 +114,38 @@ export default function AppNavigator() {
         name="Login"
         component={LoginScreen}
         options={{ title: "Login" }}
+      />
+
+      {/* ================= TEACHER FLOW ================= */}
+      <Stack.Screen
+        name="TeacherLogin"
+        component={TeacherLoginScreen}
+        options={{ title: "Teacher Access" }}
+      />
+      <Stack.Screen
+        name="TeacherDashboard"
+        component={TeacherDashboardScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="TeacherAttendance"
+        component={TeacherAttendanceScreen}
+        options={{ title: "Mark Attendance" }}
+      />
+      <Stack.Screen
+        name="TeacherAssignments"
+        component={TeacherAssignmentsScreen}
+        options={{ title: "Manage Assignments" }}
+      />
+      <Stack.Screen
+        name="TeacherReview"
+        component={TeacherReviewScreen}
+        options={{ title: "Review Submissions" }}
+      />
+      <Stack.Screen
+        name="TeacherTimetable"
+        component={TeacherTimetableScreen}
+        options={{ title: "Manage Timetable" }}
       />
 
       {/* ================= CORE FLOW ================= */}
@@ -150,6 +201,11 @@ export default function AppNavigator() {
         name="StudyFocus"
         component={StudyFocusScreen}
         options={{ title: "Study Focus" }}
+      />
+      <Stack.Screen
+        name="StudentTimetable"
+        component={StudentTimetableScreen}
+        options={{ title: "Timetable & Alerts" }}
       />
 
       <Stack.Screen

@@ -75,6 +75,15 @@ export default function IntroScreen({ navigation }: any) {
           Proceed to Login
         </Text>
       </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.button, { marginTop: 12, backgroundColor: "transparent", borderWidth: 1, borderColor: COLORS.primary }]}
+        onPress={() => navigation.navigate("TeacherLogin")}
+      >
+        <Text style={[styles.buttonText, { color: COLORS.primary }]}>
+          I am a Teacher
+        </Text>
+      </TouchableOpacity>
     </Screen>
   );
 }

@@ -10,7 +10,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "TicTacToe">;
 
 type Player = "X" | "O" | null;
 
-export default function TicTacToeScreen({ navigation }: Props) {
+export default function TicTacToeScreen({ navigation, route }: Props) {
+  const { studentId } = route.params;
   const [board, setBoard] = useState<Player[]>(Array(9).fill(null));
   const [isXNext, setIsXNext] = useState<boolean>(true);
   const [winner, setWinner] = useState<Player | "Draw">(null);
@@ -70,7 +71,14 @@ export default function TicTacToeScreen({ navigation }: Props) {
     [board, winner]
   );
 
-  const resetGame = () => {
+  const resetGame = async () => {
+    const { consumePlay } = require("../../services/gameService");
+    const success = await consumePlay(studentId, "TicTacToe");
+    if (!success) {
+      Alert.alert("Limit Reached", "You have used all your plays for today!");
+      navigation.goBack();
+      return;
+    }
     setBoard(Array(9).fill(null));
     setIsXNext(true);
     setWinner(null);

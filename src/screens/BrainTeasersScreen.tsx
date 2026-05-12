@@ -1,174 +1,139 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from "react-native";
-import { CheckCircle2, ChevronLeft } from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, Dimensions } from "react-native";
+import { ChevronLeft, Play, Lock, User, Heart } from "lucide-react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState } from "react";
 import { RootStackParamList } from "../navigation/AppNavigator";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
+import { getGameState, consumePlay, formatTimeLeft, GameState, GameKey } from "../services/gameService";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BrainTeasers">;
 
-export default function BrainTeasersScreen({ navigation }: Props) {
+const { width } = Dimensions.get("window");
+
+export default function BrainTeasersScreen({ navigation, route }: Props) {
+  const { studentId } = route.params;
+  const [sudokuState, setSudokuState] = useState<GameState | null>(null);
+  const [zipState, setZipState] = useState<GameState | null>(null);
+  const [tictactoeState, setTictactoeState] = useState<GameState | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      const loadLimits = async () => {
+        setSudokuState(await getGameState(studentId, "Sudoku"));
+        setZipState(await getGameState(studentId, "Zip"));
+        setTictactoeState(await getGameState(studentId, "TicTacToe"));
+      };
+      loadLimits();
+    }, [])
+  );
+
+  const handlePlay = async (game: GameKey) => {
+    const success = await consumePlay(studentId, game);
+    if (success) {
+      navigation.navigate(game as any, { studentId });
+    }
+  };
+
+  const renderCard = (
+    game: GameKey,
+    title: string,
+    state: GameState | null,
+    colors: [string, string],
+    emoji: string,
+    marginTop: number = 0
+  ) => {
+    const isLocked = state?.playsLeft === 0;
+    const Icon = isLocked ? Lock : Play;
+
+    return (
+      <View style={[styles.cardWrapper, { marginTop }]}>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => handlePlay(game)}
+          disabled={isLocked}
+          style={styles.touchableCard}
+        >
+          <LinearGradient
+            colors={colors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.cardBackground}
+          >
+            <View style={styles.cardContent}>
+              <View style={styles.iconCircle}>
+                <Icon size={16} color="#FFF" />
+              </View>
+              <View style={styles.textContainer}>
+                {state && (
+                  <Text style={styles.cardSubtitle}>
+                    {state.playsLeft > 0 
+                      ? `${state.playsLeft}/3 plays left` 
+                      : `Restores in ${formatTimeLeft(state.lastReset)}`}
+                  </Text>
+                )}
+                <Text style={styles.cardTitle}>{title}</Text>
+              </View>
+            </View>
+          </LinearGradient>
+        </TouchableOpacity>
+        
+        {/* Floating 3D-like Illustration (Emoji) */}
+        <View style={styles.illustrationContainer} pointerEvents="none">
+          <Text style={styles.illustrationText}>{emoji}</Text>
+        </View>
+      </View>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Custom Header for Back Button (since we're overriding default background behavior) */}
-      <View style={styles.navHeader}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <ChevronLeft size={28} color="#000" />
-        </TouchableOpacity>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.mainTitle}>Let's Play</Text>
+          <Text style={styles.mainSubtitle}>Be the first!</Text>
+        </View>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.headerIconButton} onPress={() => navigation.goBack()}>
+            <ChevronLeft size={20} color="#4274F6" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerIconButton}>
+            <Heart size={20} color="#4274F6" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerIconButton}>
+            <User size={20} color="#4274F6" />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+        {renderCard(
+          "Sudoku", 
+          "Sudoku", 
+          sudokuState, 
+          ['#ED6A7B', '#F89B7E'], 
+          "🧠",
+          20 // top margin to allow space for floating emoji
+        )}
         
-        <View style={styles.header}>
-          <Text style={styles.title}>Connect over fun, daily games</Text>
-          <Text style={styles.subtitle}>
-            Prep your mind for the workday and compare results.
-          </Text>
-        </View>
-
-        {/* Sudoku */}
-        <View style={styles.gameSection}>
-          <View style={styles.bannerContainer}>
-            <LinearGradient
-              colors={['#D1FAE5', '#A7F3D0']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.bannerBackground}
-            >
-               {/* Decorative grid lines */}
-               <View style={[styles.decoLine, { top: 20, transform: [{rotate: '-15deg'}] }]} />
-               <View style={[styles.decoLine, { top: 70, transform: [{rotate: '10deg'}] }]} />
-               <View style={styles.decoNum}><Text style={styles.decoNumText}>3</Text></View>
-               <View style={[styles.decoNum, { left: "60%", top: 20 }]}><Text style={styles.decoNumText}>2</Text></View>
-            </LinearGradient>
-            
-            <View style={styles.cardOverlay}>
-              <View style={[styles.gameIconBox, { backgroundColor: '#A7F3D0' }]}>
-                {/* Simulated Mini Sudoku Box Icon */}
-                <View style={[styles.miniGrid, { borderColor: '#10B981' }]}>
-                   <View style={styles.miniGridRow}>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#6EE7B7', borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#10B981'}]}><Text style={styles.miniGridText}>1</Text></View>
-                      <View style={[styles.miniGridCell, {borderBottomWidth: 1, borderColor: '#10B981'}]}></View>
-                   </View>
-                   <View style={styles.miniGridRow}>
-                      <View style={[styles.miniGridCell, {borderRightWidth: 1, borderColor: '#10B981'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#6EE7B7'}]}><Text style={styles.miniGridText}>2</Text></View>
-                   </View>
-                </View>
-              </View>
-              <View style={styles.gameInfo}>
-                <Text style={styles.gameTitle}>Mini Sudoku <Text style={styles.gameId}>#217</Text></Text>
-                <Text style={styles.gameMeta}>Mar 16 · 1h left</Text>
-              </View>
-              <TouchableOpacity 
-                style={[styles.actionButton, { backgroundColor: '#2E8B57' }]}
-                onPress={() => navigation.navigate("Sudoku")}
-              >
-                <Text style={styles.actionButtonText}>Solve</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <Text style={styles.description}>
-            Good for fans of the classic Sudoku puzzles.
-          </Text>
-          <View style={styles.divider} />
-        </View>
-
-        {/* Zip */}
-        <View style={styles.gameSection}>
-          <View style={styles.bannerContainer}>
-            <LinearGradient
-              colors={['#FFEDD5', '#F97316']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.bannerBackground}
-            >
-               {/* Decorative path lines */}
-               <View style={[styles.decoLine, { top: 40, transform: [{rotate: '30deg'}], backgroundColor: '#FFF', opacity: 0.2, height: 4 }]} />
-               <View style={[styles.decoCircle, { right: 40, top: 10 }]} />
-               <View style={[styles.decoCircle, { left: 40, top: 60, width: 40, height: 40, borderRadius: 20 }]} />
-            </LinearGradient>
-            
-            <View style={styles.cardOverlay}>
-              <View style={[styles.gameIconBox, { backgroundColor: '#FED7AA' }]}>
-                {/* Fake Zip Icon */}
-                <View style={styles.zipIconContainer}>
-                   <View style={styles.zipDotTopLeft} />
-                   <View style={styles.zipDotBottomRight} />
-                   <CheckCircle2 size={24} color="#15803D" fill="#DCFCE7" />
-                </View>
-              </View>
-              <View style={styles.gameInfo}>
-                <Text style={styles.gameTitle}>Zip <Text style={styles.gameId}>#364</Text></Text>
-                <Text style={styles.gameMeta}>Monday, Mar 16</Text>
-              </View>
-              <TouchableOpacity 
-                style={[styles.actionButton, { backgroundColor: '#C2410C' }]}
-                onPress={() => navigation.navigate("Zip")} 
-              >
-                <Text style={styles.actionButtonText}>Solve</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <Text style={styles.description}>
-            Use your pathfinding skills to move through the grid.
-          </Text>
-          <View style={styles.divider} />
-        </View>
-
-        {/* Queens -> Tic-Tac-Toe */}
-        <View style={styles.gameSection}>
-          <View style={styles.bannerContainer}>
-            <LinearGradient
-              colors={['#93C5FD', '#FCD34D']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.bannerBackground}
-            >
-               {/* Pattern */}
-               <View style={[styles.decoLine, { top: 30, backgroundColor: '#000', opacity: 0.1 }]} />
-               <View style={[styles.decoLine, { top: 60, transform: [{rotate: '45deg'}], backgroundColor: '#000', opacity: 0.1 }]} />
-            </LinearGradient>
-            
-            <View style={styles.cardOverlay}>
-              <View style={[styles.gameIconBox, { backgroundColor: '#E0E7FF' }]}>
-                {/* Simulated colorful grid icon */}
-                <View style={[styles.miniGrid, { borderColor: '#000', borderWidth: 1 }]}>
-                   <View style={styles.miniGridRow}>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#C4B5FD', borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#FDE047', borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#93C5FD', borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                   </View>
-                   <View style={styles.miniGridRow}>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#A7F3D0', borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#FCA5A5', borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#FDE047', borderBottomWidth: 1, borderColor: '#000'}]}></View>
-                   </View>
-                   <View style={styles.miniGridRow}>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#93C5FD', borderRightWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#C4B5FD', borderRightWidth: 1, borderColor: '#000'}]}></View>
-                      <View style={[styles.miniGridCell, {backgroundColor: '#A7F3D0'}]}></View>
-                   </View>
-                </View>
-              </View>
-              <View style={styles.gameInfo}>
-                <Text style={styles.gameTitle}>Tic-Tac-Toe <Text style={styles.gameId}>#685</Text></Text>
-                <Text style={styles.gameMeta}>Mar 16 · 1h left</Text>
-              </View>
-              <TouchableOpacity 
-                style={[styles.actionButton, { backgroundColor: '#6B21A8' }]}
-                onPress={() => navigation.navigate("TicTacToe")}
-              >
-                <Text style={styles.actionButtonText}>Solve</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <Text style={styles.description}>
-            Use your logic skills to place your symbols and beat the AI.
-          </Text>
-          <View style={styles.divider} />
-        </View>
-
+        {renderCard(
+          "Zip", 
+          "Zip Pathfinder", 
+          zipState, 
+          ['#4274F6', '#26D0CE'], 
+          "🎈",
+          40
+        )}
+        
+        {renderCard(
+          "TicTacToe", 
+          "Tic-Tac-Toe", 
+          tictactoeState, 
+          ['#9B73D5', '#E48FD0'], 
+          "🎯",
+          40
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -177,219 +142,109 @@ export default function BrainTeasersScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  navHeader: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  backButton: {
-    padding: 4,
-    marginLeft: -4, // Counteract default padding to align left
-  },
-  container: {
-    paddingBottom: 40,
-    backgroundColor: '#fff', 
+    backgroundColor: '#F3F4F6',
   },
   header: {
-    marginBottom: 24,
-    marginTop: 8,
-    paddingHorizontal: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 10,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#0F172A",
+  mainTitle: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#ED6A7B',
     marginBottom: 4,
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
   },
-  subtitle: {
-    fontSize: 15,
-    color: "#64748B",
-    lineHeight: 20,
+  mainSubtitle: {
+    fontSize: 16,
+    color: '#9CA3AF',
+    fontWeight: '500',
   },
-  
-  gameSection: {
-    marginBottom: 10,
-    paddingHorizontal: 16,
-  },
-  bannerContainer: {
-    height: 140, // Container total height allows absolute card to stay inside layout flow
-    marginBottom: 8,
-    position: 'relative',
-  },
-  bannerBackground: {
-    position: 'absolute',
-    top: 0,
-    left: -16,
-    right: -16, // Bleed to edges visually
-    height: 110,
-    overflow: 'hidden',
-  },
-  cardOverlay: {
-    position: 'absolute',
-    top: 50,
-    left: 0,
-    right: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
+  headerIcons: {
     flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 4,
-    borderWidth: Platform.OS === 'android' ? 1 : 0,
-    borderColor: '#F1F5F9', // Fallback for android shadow
+    gap: 12,
   },
-  gameIconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.05)',
-  },
-  gameInfo: {
-    flex: 1,
-  },
-  gameTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#0F172A",
-    marginBottom: 2,
-  },
-  gameId: {
-    fontWeight: "400",
-    color: "#64748B",
-  },
-  gameMeta: {
-    fontSize: 13,
-    color: "#64748B",
-  },
-  actionButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 18,
+  headerIconButton: {
+    width: 40,
+    height: 40,
     borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  actionButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  actionButtonOutline: {
-    paddingVertical: 7,
-    paddingHorizontal: 17,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    backgroundColor: '#fff',
-  },
-  actionButtonOutlineText: {
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  description: {
-    fontSize: 14.5,
-    color: "#334155",
-    marginBottom: 20,
-    lineHeight: 20,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#F1F5F9",
-    marginHorizontal: -16, // Bleed to edges
-  },
-
-  // Decorators for the banners
-  decoLine: {
-    position: 'absolute',
-    left: -50,
-    right: -50,
-    height: 1.5,
-    backgroundColor: '#000',
-    opacity: 0.1,
-  },
-  decoCircle: {
-    position: 'absolute',
-    width: 80,
-    height: 80,
-    borderRadius: 40,
     backgroundColor: '#FFF',
-    opacity: 0.15,
-  },
-  decoNum: {
-    position: 'absolute',
-    top: 50,
-    left: "20%",
-  },
-  decoNumText: {
-    fontSize: 48,
-    fontWeight: "800",
-    color: '#000',
-    opacity: 0.1,
-    transform: [{rotate: '15deg'}]
-  },
-
-  // Mini grids and icons
-  miniGrid: {
-    width: 36,
-    height: 36,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: '#fff',
-    borderWidth: 1,
-  },
-  miniGridRow: {
-    flex: 1,
-    flexDirection: 'row',
-  },
-  miniGridCell: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  miniGridText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#065F46',
+  scrollContainer: {
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+    paddingTop: 30, // give room for first illustration
   },
-  zipIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 6,
-    backgroundColor: '#FFEDD5',
-    justifyContent: 'center',
-    alignItems: 'center',
+  cardWrapper: {
     position: 'relative',
+    marginBottom: 10,
+  },
+  touchableCard: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  cardBackground: {
+    borderRadius: 24,
+    minHeight: 160,
+    overflow: 'hidden',
+  },
+  cardContent: {
+    flex: 1,
+    padding: 24,
+    justifyContent: 'space-between',
+  },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: 'rgba(255,255,255,0.3)',
   },
-  zipDotTopLeft: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#F97316',
-    opacity: 0.5,
+  textContainer: {
+    marginTop: 30,
   },
-  zipDotBottomRight: {
+  cardSubtitle: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
+    textTransform: 'lowercase',
+  },
+  cardTitle: {
+    color: '#FFF',
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  illustrationContainer: {
     position: 'absolute',
-    bottom: 4,
-    right: 4,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#F97316',
-    opacity: 0.5,
+    top: -50,
+    right: 10,
+    zIndex: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  illustrationText: {
+    fontSize: 100, // Large emoji to act as 3D illustration
   }
 });

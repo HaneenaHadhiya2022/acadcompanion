@@ -85,7 +85,8 @@ const BOARDS = {
   },
 };
 
-export default function SudokuScreen({ navigation }: Props) {
+export default function SudokuScreen({ navigation, route }: Props) {
+  const { studentId } = route.params;
   const [difficulty, setDifficulty] = useState<Difficulty>(null);
   
   const [board, setBoard] = useState<number[][]>([]);
@@ -149,6 +150,18 @@ export default function SudokuScreen({ navigation }: Props) {
     setBoard(initialBoard.map((row) => [...row]));
     setSelectedCell(null);
     setIsComplete(false);
+  };
+
+  const handlePlayAgain = async () => {
+    const { consumePlay } = require("../../services/gameService");
+    const { Alert } = require("react-native");
+    const success = await consumePlay(studentId, "Sudoku");
+    if (!success) {
+      Alert.alert("Limit Reached", "You have used all your plays for today!");
+      navigation.goBack();
+      return;
+    }
+    resetGame();
   };
 
   const changeDifficulty = () => {
@@ -218,13 +231,13 @@ export default function SudokuScreen({ navigation }: Props) {
           <CheckCircle2 size={64} color={COLORS.success} />
           <Text style={styles.successText}>Puzzle Solved!</Text>
           
-          <TouchableOpacity style={styles.resetButton} onPress={resetGame}>
+          <TouchableOpacity style={styles.resetButton} onPress={handlePlayAgain}>
             <RefreshCw size={20} color="#fff" style={{ marginRight: 8 }} />
             <Text style={styles.resetBtnText}>Play Again</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={[styles.resetButton, styles.menuButton]} onPress={changeDifficulty}>
-            <Text style={[styles.resetBtnText, styles.menuBtnText]}>Change Difficulty</Text>
+          <TouchableOpacity style={[styles.resetButton, styles.menuButton]} onPress={() => navigation.goBack()}>
+            <Text style={[styles.resetBtnText, styles.menuBtnText]}>Back to Games</Text>
           </TouchableOpacity>
         </View>
       ) : (
